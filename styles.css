@@ -655,6 +655,10 @@ h3 {
   padding: 30px;
 }
 
+.work-card + .work-card {
+  margin-top: 18px;
+}
+
 .work-meta {
   display: grid;
   align-content: start;
@@ -923,6 +927,9 @@ h3 {
     text-align: center;
   }
 
+  .hero-grid,
+  .section-heading,
+  .work-card,
   .stats-grid,
   .summary-strip,
   .expertise-grid,
