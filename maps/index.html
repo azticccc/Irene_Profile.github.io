@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>地圖收藏</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <a class="back" href="../">← 返回入口</a>
+      <header>
+        <p class="eyebrow">GOOGLE MAPS LINKS</p>
+        <h1>地圖收藏</h1>
+        <p>加入單一地點連結，或匯入 Google Takeout「Saved」匯出的 CSV。資料只保存在目前瀏覽器。</p>
+      </header>
+      <section class="panel" aria-labelledby="add-title">
+        <h2 id="add-title">新增地點</h2>
+        <form id="place-form">
+          <label>名稱 <input name="name" required placeholder="例如：喜歡的咖啡店"></label>
+          <label>Google Maps 連結 <input name="url" type="url" required placeholder="https://maps.app.goo.gl/..."></label>
+          <label>分類 <input name="category" placeholder="例如：咖啡、旅行"></label>
+          <label>備註 <textarea name="note" rows="2" placeholder="想記下的事"></textarea></label>
+          <button type="submit">加入收藏</button>
+        </form>
+        <div class="import-row">
+          <label class="file-button">匯入 Takeout CSV <input id="csv-input" type="file" accept=".csv,text/csv" multiple></label>
+          <span>可一次選取多個清單檔案；檔名會成為分類。</span>
+        </div>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+      </section>
+      <section class="collection" aria-labelledby="list-title">
+        <div class="list-head"><h2 id="list-title">我的地點 <span id="count">0</span></h2><button id="export-button" class="quiet" type="button">匯出備份</button></div>
+        <label class="search-label">搜尋名稱、分類或備註 <input id="search" type="search" placeholder="搜尋收藏"></label>
+        <div id="places" class="places"></div>
+      </section>
+    </main>
+  </body>
+</html>
