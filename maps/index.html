@@ -3,18 +3,43 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>地圖收藏</title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <title>想去的地點｜地圖收藏</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+    <link rel="stylesheet" href="style.css?v=3">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
+    <script src="snapshot.js?v=3" defer></script>
     <script src="app.js?v=2" defer></script>
   </head>
   <body>
     <main class="wrap">
       <a class="back" href="../">← 返回入口</a>
       <header>
-        <p class="eyebrow">GOOGLE MAPS LINKS</p>
-        <h1>地圖收藏</h1>
-        <p>貼上 Google Maps 共享清單連結，就能從這裡前往原始清單，瀏覽地點與地圖。連結只保存在目前瀏覽器。</p>
+        <p class="eyebrow">SAVED PLACES</p>
+        <h1>想去的地點</h1>
+        <p>從共享清單整理的地點與方位。這份資料是手動更新的快照；需要查看最新資訊，可以開啟原始 Google Maps 清單。</p>
       </header>
+      <section class="snapshot" aria-labelledby="snapshot-title">
+        <div class="snapshot-head">
+          <div>
+            <h2 id="snapshot-title">地點清單 <span id="snapshot-total">載入中</span></h2>
+            <p id="snapshot-meta" class="hint">正在載入固定清單資料…</p>
+          </div>
+          <a class="source-link" href="https://maps.app.goo.gl/9bz73tJLLgD51KG49" target="_blank" rel="noopener noreferrer">開啟原始清單 ↗</a>
+        </div>
+        <label class="search-label" for="snapshot-search">搜尋地點或地址</label>
+        <input id="snapshot-search" type="search" placeholder="例如：台南、咖啡、札幌" autocomplete="off">
+        <div class="snapshot-layout">
+          <div class="snapshot-results" id="snapshot-results" role="list" aria-live="polite"></div>
+          <div class="map-area">
+            <div class="map-top"><strong>地圖方位</strong><button id="show-all" class="quiet" type="button">顯示全部地點</button></div>
+            <div id="snapshot-map" role="region" aria-label="收藏地點地圖"></div>
+            <p class="map-note">底圖：© OpenStreetMap 貢獻者 · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">回報地圖問題</a></p>
+          </div>
+        </div>
+        <p id="snapshot-status" class="message" role="status" aria-live="polite"></p>
+      </section>
+      <details class="advanced">
+        <summary>其他收藏工具</summary>
       <section class="panel" aria-labelledby="shared-title">
         <h2 id="shared-title">加入共享清單</h2>
         <form id="shared-form" class="shared-form">
@@ -24,15 +49,13 @@
             <button type="submit">加入清單</button>
           </div>
         </form>
-        <p class="hint">加入後，點選清單會在 Google Maps 開啟完整地點列表與地圖。本站不會自動讀取清單中的地址與標記。</p>
+        <p class="hint">此工具只保存其他清單的連結，不會將新清單加入上方的固定地圖。需要更新固定清單時，由網站管理者手動重新整理資料。</p>
         <p id="shared-message" class="message" role="status" aria-live="polite"></p>
       </section>
       <section class="collection" aria-labelledby="shared-list-title">
         <h2 id="shared-list-title">我的共享清單 <span id="shared-count">0</span></h2>
         <div id="shared-lists" class="places"></div>
       </section>
-      <details class="advanced">
-        <summary>單一地點與 CSV 匯入</summary>
       <section class="panel" aria-labelledby="add-title">
         <h2 id="add-title">新增地點</h2>
         <form id="place-form">
