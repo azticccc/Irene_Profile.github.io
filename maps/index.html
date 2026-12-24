@@ -2,90 +2,41 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>想去的地點｜地圖收藏</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
-    <script src="snapshot.js?v=7" defer></script>
-    <script src="app.js?v=2" defer></script>
+    <script src="snapshot.js?v=8" defer></script>
   </head>
   <body>
-    <main class="wrap">
-      <a class="back" href="../">← 返回入口</a>
-      <header>
-        <p class="eyebrow">SAVED PLACES</p>
+    <main class="map-area">
+      <header class="map-top">
+        <a class="back" href="../" aria-label="返回入口">←</a>
         <h1>想去的地點</h1>
-        <p>從共享清單整理的地點與方位。這份資料是手動更新的快照；需要查看最新資訊，可以開啟原始 Google Maps 清單。</p>
+        <button id="show-all" class="quiet" type="button">顯示全部地點</button>
       </header>
-      <section class="snapshot" aria-labelledby="snapshot-title">
-        <div class="snapshot-head">
-          <div>
-            <h2 id="snapshot-title">地點清單 <span id="snapshot-total">載入中</span></h2>
-            <p id="snapshot-meta" class="hint">正在載入固定清單資料…</p>
+      <div id="snapshot-map" role="region" aria-label="收藏地點地圖"></div>
+      <section class="map-drawer" id="map-drawer" aria-label="地點清單">
+        <button id="map-list-toggle" class="map-drawer-toggle" type="button" aria-expanded="false" aria-controls="map-drawer-body">顯示地點清單</button>
+        <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap 貢獻者</a>
+        <div class="map-drawer-body" id="map-drawer-body">
+          <div class="drawer-heading">
+            <strong>地點清單 <span id="snapshot-total">載入中</span></strong>
+            <a href="https://maps.app.goo.gl/9bz73tJLLgD51KG49" target="_blank" rel="noopener noreferrer">原始清單 ↗</a>
           </div>
-          <a class="source-link" href="https://maps.app.goo.gl/9bz73tJLLgD51KG49" target="_blank" rel="noopener noreferrer">開啟原始清單 ↗</a>
-        </div>
-        <label class="search-label" for="snapshot-search">搜尋地點或地址</label>
-        <input id="snapshot-search" type="search" placeholder="例如：台南、咖啡、札幌" autocomplete="off">
-        <div class="snapshot-sort">
-          <button id="nearby-sort" type="button" disabled>依目前位置排序</button>
-          <button id="original-sort" class="quiet" type="button" hidden>恢復清單順序</button>
-          <span>距離為直線距離，並非行車路程。</span>
-        </div>
-        <div class="snapshot-layout">
+          <p id="snapshot-meta" class="snapshot-meta">正在載入固定清單資料…</p>
+          <label class="search-label" for="snapshot-search">搜尋地點或地址</label>
+          <input id="snapshot-search" type="search" placeholder="例如：台南、咖啡、札幌" autocomplete="off">
+          <div class="snapshot-sort">
+            <button id="nearby-sort" type="button" disabled>依目前位置排序</button>
+            <button id="original-sort" class="quiet" type="button" hidden>恢復清單順序</button>
+            <span>距離為直線距離，並非行車路程。</span>
+          </div>
+          <p id="snapshot-status" class="message" role="status" aria-live="polite"></p>
           <div class="snapshot-results" id="snapshot-results" role="list"></div>
-          <div class="map-area">
-            <div class="map-top"><strong>地圖方位</strong><div class="map-controls"><button id="show-all" class="quiet" type="button">顯示全部地點</button><button id="expand-map" class="quiet" type="button" aria-pressed="false">放大地圖</button></div></div>
-            <div id="snapshot-map" role="region" aria-label="收藏地點地圖"></div>
-            <p class="map-note">底圖：© OpenStreetMap 貢獻者 · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">回報地圖問題</a></p>
-            <div class="map-drawer" id="map-drawer" hidden>
-              <button id="map-list-toggle" class="map-drawer-toggle" type="button" aria-expanded="false" aria-controls="map-drawer-body">顯示地點清單</button>
-              <div class="map-drawer-body" id="map-drawer-body"></div>
-            </div>
-          </div>
         </div>
-        <p id="snapshot-status" class="message" role="status" aria-live="polite"></p>
       </section>
-      <details class="advanced">
-        <summary>其他收藏工具</summary>
-      <section class="panel" aria-labelledby="shared-title">
-        <h2 id="shared-title">加入共享清單</h2>
-        <form id="shared-form" class="shared-form">
-          <label for="shared-url">共享清單連結</label>
-          <div class="shared-form-row">
-            <input id="shared-url" name="url" type="url" required inputmode="url" placeholder="https://maps.app.goo.gl/..." autocomplete="url">
-            <button type="submit">加入清單</button>
-          </div>
-        </form>
-        <p class="hint">此工具只保存其他清單的連結，不會將新清單加入上方的固定地圖。需要更新固定清單時，由網站管理者手動重新整理資料。</p>
-        <p id="shared-message" class="message" role="status" aria-live="polite"></p>
-      </section>
-      <section class="collection" aria-labelledby="shared-list-title">
-        <h2 id="shared-list-title">我的共享清單 <span id="shared-count">0</span></h2>
-        <div id="shared-lists" class="places"></div>
-      </section>
-      <section class="panel" aria-labelledby="add-title">
-        <h2 id="add-title">新增地點</h2>
-        <form id="place-form">
-          <label>名稱 <input name="name" required placeholder="例如：喜歡的咖啡店"></label>
-          <label>Google Maps 連結 <input name="url" type="url" required placeholder="https://maps.app.goo.gl/..."></label>
-          <label>分類 <input name="category" placeholder="例如：咖啡、旅行"></label>
-          <label>備註 <textarea name="note" rows="2" placeholder="想記下的事"></textarea></label>
-          <button type="submit">加入收藏</button>
-        </form>
-        <div class="import-row">
-          <label class="file-button">匯入 Takeout CSV <input id="csv-input" type="file" accept=".csv,text/csv" multiple></label>
-          <span>可一次選取多個清單檔案；檔名會成為分類。</span>
-        </div>
-        <p id="message" class="message" role="status" aria-live="polite"></p>
-      </section>
-      <section class="collection" aria-labelledby="list-title">
-        <div class="list-head"><h2 id="list-title">我的地點 <span id="count">0</span></h2><button id="export-button" class="quiet" type="button">匯出備份</button></div>
-        <label class="search-label">搜尋名稱、分類或備註 <input id="search" type="search" placeholder="搜尋收藏"></label>
-        <div id="places" class="places"></div>
-      </section>
-      </details>
     </main>
   </body>
 </html>

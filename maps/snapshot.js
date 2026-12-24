@@ -2,14 +2,10 @@ const snapshotElements = {
   total: document.querySelector('#snapshot-total'),
   meta: document.querySelector('#snapshot-meta'),
   search: document.querySelector('#snapshot-search'),
-  searchLabel: document.querySelector('.snapshot > .search-label'),
-  sort: document.querySelector('.snapshot-sort'),
   results: document.querySelector('#snapshot-results'),
   status: document.querySelector('#snapshot-status'),
   showAll: document.querySelector('#show-all'),
-  expandMap: document.querySelector('#expand-map'),
   mapDrawer: document.querySelector('#map-drawer'),
-  mapDrawerBody: document.querySelector('#map-drawer-body'),
   mapListToggle: document.querySelector('#map-list-toggle'),
   nearby: document.querySelector('#nearby-sort'),
   original: document.querySelector('#original-sort'),
@@ -26,36 +22,6 @@ function toggleMapList(force) {
   snapshotElements.mapDrawer.classList.toggle('is-open', open);
   snapshotElements.mapListToggle.textContent = open ? '收起地點清單' : '顯示地點清單';
   snapshotElements.mapListToggle.setAttribute('aria-expanded', String(open));
-  if (map) requestAnimationFrame(() => map.invalidateSize());
-}
-
-function toggleMapExpansion(force) {
-  const mapArea = document.querySelector('.map-area');
-  const expanded = force ?? !mapArea.classList.contains('is-expanded');
-  if (expanded) {
-    snapshotElements.mapDrawerBody.append(
-      snapshotElements.searchLabel,
-      snapshotElements.search,
-      snapshotElements.sort,
-      snapshotElements.status,
-      snapshotElements.results,
-    );
-  } else {
-    toggleMapList(false);
-    const layout = document.querySelector('.snapshot-layout');
-    document.querySelector('.snapshot-head').after(
-      snapshotElements.searchLabel,
-      snapshotElements.search,
-      snapshotElements.sort,
-    );
-    layout.insertBefore(snapshotElements.results, mapArea);
-    layout.after(snapshotElements.status);
-  }
-  mapArea.classList.toggle('is-expanded', expanded);
-  document.body.classList.toggle('map-expanded', expanded);
-  snapshotElements.mapDrawer.hidden = !expanded;
-  snapshotElements.expandMap.textContent = expanded ? '關閉放大地圖' : '放大地圖';
-  snapshotElements.expandMap.setAttribute('aria-pressed', String(expanded));
   if (map) requestAnimationFrame(() => map.invalidateSize());
 }
 
@@ -121,13 +87,10 @@ function placePopup(place) {
 
 function showPlace(place) {
   if (!map) return;
-  if (document.body.classList.contains('map-expanded')) toggleMapList(false);
+  toggleMapList(false);
   map.setView([place.lat, place.lng], 14);
   const marker = markers.getLayers().find(layer => layer.place === place);
   if (marker) marker.openPopup();
-  if (!document.body.classList.contains('map-expanded')) {
-    document.querySelector('#snapshot-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
 }
 
 function renderSnapshot() {
@@ -194,7 +157,7 @@ async function loadSnapshot() {
     snapshotElements.meta.textContent = `更新於 ${snapshot.updated} · ${withAddress} 筆有地址 · ${snapshot.total - withAddress} 筆來源未提供地址`;
     if (typeof L !== 'undefined') {
       allBounds = L.latLngBounds(snapshotPlaces.map(place => [place.lat, place.lng]));
-      map = L.map('snapshot-map', { scrollWheelZoom: false }).setView([23.8, 121], 7);
+      map = L.map('snapshot-map').setView([23.8, 121], 7);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -207,10 +170,9 @@ async function loadSnapshot() {
     }
     renderSnapshot();
     snapshotElements.search.addEventListener('input', renderSnapshot);
-    snapshotElements.expandMap.addEventListener('click', () => toggleMapExpansion());
     snapshotElements.mapListToggle.addEventListener('click', () => toggleMapList());
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && document.body.classList.contains('map-expanded')) toggleMapExpansion(false);
+      if (event.key === 'Escape' && snapshotElements.mapDrawer.classList.contains('is-open')) toggleMapList(false);
     });
     snapshotElements.nearby.disabled = false;
     snapshotElements.nearby.addEventListener('click', sortByCurrentLocation);
