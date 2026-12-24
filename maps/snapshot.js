@@ -2,6 +2,8 @@ const snapshotElements = {
   total: document.querySelector('#snapshot-total'),
   meta: document.querySelector('#snapshot-meta'),
   search: document.querySelector('#snapshot-search'),
+  searchLabel: document.querySelector('.snapshot > .search-label'),
+  sort: document.querySelector('.snapshot-sort'),
   results: document.querySelector('#snapshot-results'),
   status: document.querySelector('#snapshot-status'),
   showAll: document.querySelector('#show-all'),
@@ -31,11 +33,23 @@ function toggleMapExpansion(force) {
   const mapArea = document.querySelector('.map-area');
   const expanded = force ?? !mapArea.classList.contains('is-expanded');
   if (expanded) {
-    snapshotElements.mapDrawerBody.append(snapshotElements.search, snapshotElements.results);
+    snapshotElements.mapDrawerBody.append(
+      snapshotElements.searchLabel,
+      snapshotElements.search,
+      snapshotElements.sort,
+      snapshotElements.status,
+      snapshotElements.results,
+    );
   } else {
     toggleMapList(false);
-    document.querySelector('.search-label').after(snapshotElements.search);
-    document.querySelector('.snapshot-layout').insertBefore(snapshotElements.results, mapArea);
+    const layout = document.querySelector('.snapshot-layout');
+    document.querySelector('.snapshot-head').after(
+      snapshotElements.searchLabel,
+      snapshotElements.search,
+      snapshotElements.sort,
+    );
+    layout.insertBefore(snapshotElements.results, mapArea);
+    layout.after(snapshotElements.status);
   }
   mapArea.classList.toggle('is-expanded', expanded);
   document.body.classList.toggle('map-expanded', expanded);
