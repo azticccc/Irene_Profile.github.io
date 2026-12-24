@@ -6,6 +6,9 @@ const snapshotElements = {
   status: document.querySelector('#snapshot-status'),
   showAll: document.querySelector('#show-all'),
   expandMap: document.querySelector('#expand-map'),
+  mapDrawer: document.querySelector('#map-drawer'),
+  mapDrawerBody: document.querySelector('#map-drawer-body'),
+  mapListToggle: document.querySelector('#map-list-toggle'),
   nearby: document.querySelector('#nearby-sort'),
   original: document.querySelector('#original-sort'),
 };
@@ -16,11 +19,27 @@ let markers;
 let allBounds;
 let userLocation = null;
 
+function toggleMapList(force) {
+  const open = force ?? !snapshotElements.mapDrawer.classList.contains('is-open');
+  snapshotElements.mapDrawer.classList.toggle('is-open', open);
+  snapshotElements.mapListToggle.textContent = open ? '收起地點清單' : '顯示地點清單';
+  snapshotElements.mapListToggle.setAttribute('aria-expanded', String(open));
+  if (map) requestAnimationFrame(() => map.invalidateSize());
+}
+
 function toggleMapExpansion(force) {
   const mapArea = document.querySelector('.map-area');
   const expanded = force ?? !mapArea.classList.contains('is-expanded');
+  if (expanded) {
+    snapshotElements.mapDrawerBody.append(snapshotElements.search, snapshotElements.results);
+  } else {
+    toggleMapList(false);
+    document.querySelector('.search-label').after(snapshotElements.search);
+    document.querySelector('.snapshot-layout').insertBefore(snapshotElements.results, mapArea);
+  }
   mapArea.classList.toggle('is-expanded', expanded);
   document.body.classList.toggle('map-expanded', expanded);
+  snapshotElements.mapDrawer.hidden = !expanded;
   snapshotElements.expandMap.textContent = expanded ? '關閉放大地圖' : '放大地圖';
   snapshotElements.expandMap.setAttribute('aria-pressed', String(expanded));
   if (map) requestAnimationFrame(() => map.invalidateSize());
@@ -88,10 +107,13 @@ function placePopup(place) {
 
 function showPlace(place) {
   if (!map) return;
+  if (document.body.classList.contains('map-expanded')) toggleMapList(false);
   map.setView([place.lat, place.lng], 14);
   const marker = markers.getLayers().find(layer => layer.place === place);
   if (marker) marker.openPopup();
-  document.querySelector('#snapshot-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (!document.body.classList.contains('map-expanded')) {
+    document.querySelector('#snapshot-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
 }
 
 function renderSnapshot() {
@@ -172,6 +194,7 @@ async function loadSnapshot() {
     renderSnapshot();
     snapshotElements.search.addEventListener('input', renderSnapshot);
     snapshotElements.expandMap.addEventListener('click', () => toggleMapExpansion());
+    snapshotElements.mapListToggle.addEventListener('click', () => toggleMapList());
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && document.body.classList.contains('map-expanded')) toggleMapExpansion(false);
     });
