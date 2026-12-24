@@ -5,6 +5,7 @@ const snapshotElements = {
   results: document.querySelector('#snapshot-results'),
   status: document.querySelector('#snapshot-status'),
   showAll: document.querySelector('#show-all'),
+  expandMap: document.querySelector('#expand-map'),
   nearby: document.querySelector('#nearby-sort'),
   original: document.querySelector('#original-sort'),
 };
@@ -14,6 +15,16 @@ let map;
 let markers;
 let allBounds;
 let userLocation = null;
+
+function toggleMapExpansion(force) {
+  const mapArea = document.querySelector('.map-area');
+  const expanded = force ?? !mapArea.classList.contains('is-expanded');
+  mapArea.classList.toggle('is-expanded', expanded);
+  document.body.classList.toggle('map-expanded', expanded);
+  snapshotElements.expandMap.textContent = expanded ? '關閉放大地圖' : '放大地圖';
+  snapshotElements.expandMap.setAttribute('aria-pressed', String(expanded));
+  if (map) requestAnimationFrame(() => map.invalidateSize());
+}
 
 function distanceKm(lat1, lng1, lat2, lng2) {
   const toRadians = degrees => degrees * Math.PI / 180;
@@ -160,6 +171,10 @@ async function loadSnapshot() {
     }
     renderSnapshot();
     snapshotElements.search.addEventListener('input', renderSnapshot);
+    snapshotElements.expandMap.addEventListener('click', () => toggleMapExpansion());
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && document.body.classList.contains('map-expanded')) toggleMapExpansion(false);
+    });
     snapshotElements.nearby.disabled = false;
     snapshotElements.nearby.addEventListener('click', sortByCurrentLocation);
     snapshotElements.original.addEventListener('click', () => {
