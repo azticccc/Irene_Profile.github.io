@@ -1,9 +1,63 @@
 const storageKey = 'personal-map-places-v1';
+const sharedStorageKey = 'personal-map-shared-lists-v1';
 const form = document.querySelector('#place-form');
 const container = document.querySelector('#places');
 const search = document.querySelector('#search');
 const message = document.querySelector('#message');
 let places = load();
+let sharedLists = loadSharedLists();
+
+function loadSharedLists() {
+  try {
+    const value = JSON.parse(localStorage.getItem(sharedStorageKey) || '[]');
+    return Array.isArray(value) ? value.filter(item => item && typeof item.url === 'string' && isMapsUrl(item.url)) : [];
+  } catch { return []; }
+}
+
+function saveSharedLists() { localStorage.setItem(sharedStorageKey, JSON.stringify(sharedLists)); }
+
+function renderSharedLists() {
+  const container = document.querySelector('#shared-lists');
+  document.querySelector('#shared-count').textContent = String(sharedLists.length);
+  container.replaceChildren();
+  if (!sharedLists.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = '還沒有共享清單。貼上一條 Google Maps 共享清單連結即可加入。';
+    container.append(empty);
+    return;
+  }
+  for (const [index, item] of sharedLists.entries()) {
+    const card = document.createElement('article'); card.className = 'place';
+    const info = document.createElement('div');
+    const title = document.createElement('h3');
+    const link = document.createElement('a');
+    link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    link.textContent = `收藏清單 ${sharedLists.length - index} ↗`;
+    title.append(link); info.append(title);
+    const url = document.createElement('p'); url.className = 'saved-url'; url.textContent = item.url;
+    info.append(url);
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete'; remove.textContent = '刪除';
+    remove.setAttribute('aria-label', `刪除收藏清單 ${sharedLists.length - index}`);
+    remove.addEventListener('click', () => { sharedLists = sharedLists.filter(list => list.url !== item.url); saveSharedLists(); renderSharedLists(); });
+    card.append(info, remove); container.append(card);
+  }
+}
+
+document.querySelector('#shared-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = document.querySelector('#shared-url');
+  const status = document.querySelector('#shared-message');
+  const url = input.value.trim();
+  if (!isMapsUrl(url)) { status.textContent = '請貼上 Google Maps 的共享清單連結。'; return; }
+  if (sharedLists.some(item => item.url === url)) { status.textContent = '這條連結已經加入。'; return; }
+  sharedLists.unshift({ url });
+  saveSharedLists(); renderSharedLists();
+  input.value = '';
+  status.textContent = '已加入清單。點選下方連結即可在 Google Maps 瀏覽。';
+});
+
+renderSharedLists();
 
 function load() {
   try {
