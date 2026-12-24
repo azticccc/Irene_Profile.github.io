@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>想去的地點｜地圖收藏</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
-    <script src="snapshot.js?v=3" defer></script>
+    <script src="snapshot.js?v=4" defer></script>
     <script src="app.js?v=2" defer></script>
   </head>
   <body>
@@ -28,8 +28,13 @@
         </div>
         <label class="search-label" for="snapshot-search">搜尋地點或地址</label>
         <input id="snapshot-search" type="search" placeholder="例如：台南、咖啡、札幌" autocomplete="off">
+        <div class="snapshot-sort">
+          <button id="nearby-sort" type="button" disabled>依目前位置排序</button>
+          <button id="original-sort" class="quiet" type="button" hidden>恢復清單順序</button>
+          <span>距離為直線距離，並非行車路程。</span>
+        </div>
         <div class="snapshot-layout">
-          <div class="snapshot-results" id="snapshot-results" role="list" aria-live="polite"></div>
+          <div class="snapshot-results" id="snapshot-results" role="list"></div>
           <div class="map-area">
             <div class="map-top"><strong>地圖方位</strong><button id="show-all" class="quiet" type="button">顯示全部地點</button></div>
             <div id="snapshot-map" role="region" aria-label="收藏地點地圖"></div>
